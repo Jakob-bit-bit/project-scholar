@@ -14,7 +14,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 
 import java.util.List;
-
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.security.access.AccessDeniedException;
@@ -28,53 +28,69 @@ public class EnrollmentController {
         this.enrollmentService = enrollmentService;
     }
 
-    @PostMapping("/courses/{courseId}/enroll")
-    public String enroll(
-            @PathVariable Long courseId,
-            Authentication authentication,
-            RedirectAttributes redirectAttributes) {
 
-        String username = authentication.getName();
+	@PostMapping("/courses/{courseId}/enroll")
+	public String enroll(
+	        @PathVariable Long courseId,
+	        Authentication authentication,
+	        RedirectAttributes redirectAttributes) {
+	
+	    String username = authentication.getName();
+	
+	    try {
+	        enrollmentService.enrollInCourse(courseId, username);
+	
+	        redirectAttributes.addFlashAttribute(
+	                "successMessage",
+	                "You have successfully enrolled in the course."
+	        );
+	
+	    } catch (IllegalArgumentException e) {
+	
+	        redirectAttributes.addFlashAttribute(
+	                "errorMessage",
+	                "Course not found."
+	        );
+	
+	    } catch (IllegalStateException e) {
+	
+	        redirectAttributes.addFlashAttribute(
+	                "errorMessage",
+	                "Enrollment is not available for this course."
+	        );
+	
+	    } catch (HttpClientErrorException.Conflict e) {
+	
+	        redirectAttributes.addFlashAttribute(
+	                "errorMessage",
+	                "You are already enrolled in this course."
+	        );
+	
+	    } catch (HttpClientErrorException e) {
+	
+	        redirectAttributes.addFlashAttribute(
+	                "errorMessage",
+	                "Enrollment request rejected by the service."
+	        );
+	
+	    } catch (ResourceAccessException e) {
+	
+	        redirectAttributes.addFlashAttribute(
+	                "errorMessage",
+	                "Enrollment service is unavailable. Please try again later."
+	        );
+	
+	    } catch (RestClientException e) {
+	
+	        redirectAttributes.addFlashAttribute(
+	                "errorMessage",
+	                "An unexpected enrollment service error occurred."
+	        );
+	    }
+	
+	    return "redirect:/catalog";
+	}
 
-        try {
-            enrollmentService.enrollInCourse(courseId, username);
-
-            redirectAttributes.addFlashAttribute(
-                    "successMessage",
-                    "You have successfully enrolled in the course."
-            );
-
-        } catch (IllegalArgumentException e) {
-
-            redirectAttributes.addFlashAttribute(
-                    "errorMessage",
-                    "Course not found."
-            );
-
-        } catch (IllegalStateException e) {
-
-            redirectAttributes.addFlashAttribute(
-                    "errorMessage",
-                    "Enrollment is not available for this course."
-            );
-
-        } catch (HttpClientErrorException.Conflict e) {
-
-            redirectAttributes.addFlashAttribute(
-                    "errorMessage",
-                    "You are already enrolled in this course."
-            );
-
-        } catch (RestClientException e) {
-
-            redirectAttributes.addFlashAttribute(
-                    "errorMessage",
-                    "Enrollment services are temporarily unavailable. Please try again later."
-            );
-        }
-
-        return "redirect:/catalog";
-    }
     
 
 	@GetMapping("/my-courses")
@@ -100,6 +116,7 @@ public class EnrollmentController {
 	    return "my-courses";
 	}
 
+
 	@PostMapping("/my-courses/{enrollmentId}/cancel")
 	public String cancelEnrollment(
 	        @PathVariable Long enrollmentId,
@@ -121,25 +138,43 @@ public class EnrollmentController {
 	        throw e;
 	
 	    } catch (HttpClientErrorException.NotFound e) {
+	
 	        redirectAttributes.addFlashAttribute(
 	                "errorMessage",
 	                "Enrollment not found."
 	        );
 	
 	    } catch (IllegalStateException e) {
+	
 	        redirectAttributes.addFlashAttribute(
 	                "errorMessage",
-	                "Only active enrollments can be cancelled."
+	                "Enrollment cannot be cancelled in its current state."
+	        );
+	
+	    } catch (HttpClientErrorException e) {
+	
+	        redirectAttributes.addFlashAttribute(
+	                "errorMessage",
+	                "Cancellation request rejected by the service."
+	        );
+	
+	    } catch (ResourceAccessException e) {
+	
+	        redirectAttributes.addFlashAttribute(
+	                "errorMessage",
+	                "Enrollment service is unavailable. Please try again later."
 	        );
 	
 	    } catch (RestClientException e) {
+	
 	        redirectAttributes.addFlashAttribute(
 	                "errorMessage",
-	                "Enrollment services are temporarily unavailable. Please try again later."
+	                "An unexpected enrollment service error occurred."
 	        );
 	    }
 	
 	    return "redirect:/my-courses";
 	}
+
 
 }
