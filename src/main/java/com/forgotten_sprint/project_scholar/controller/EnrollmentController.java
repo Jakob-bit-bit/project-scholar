@@ -162,7 +162,7 @@ public class EnrollmentController {
 	
 	        redirectAttributes.addFlashAttribute(
 	                "errorMessage",
-	                "Enrollment service is unavailable. Please try again later."
+	                "Enrollment services are temporarily unavailable. Please try again later."
 	        );
 	
 	    } catch (RestClientException e) {

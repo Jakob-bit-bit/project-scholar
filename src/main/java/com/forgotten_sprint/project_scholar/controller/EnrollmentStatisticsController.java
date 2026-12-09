@@ -42,7 +42,7 @@ public class EnrollmentStatisticsController {
                 String courseTitle = courseRepository
                         .findById(item.getCourseId())
                         .map(course -> course.getTitle())
-                        .orElse("Course information unavailable");
+                        .orElse(null);
 
                 statistics.add(new EnrollmentStatisticsView(
                         item.getCourseId(),
