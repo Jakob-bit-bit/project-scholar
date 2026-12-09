@@ -75,6 +75,22 @@ public class SecurityConfig {
                 .requestMatchers("/admin", "/admin/**")
                     .hasRole("ADMIN")
 
+				.requestMatchers(
+				        HttpMethod.POST,
+				        "/courses/*/enroll",
+				        "/my-courses/*/cancel"
+				).hasRole("STUDENT")
+				
+				.requestMatchers(
+				        HttpMethod.GET,
+				        "/my-courses"
+				).hasRole("STUDENT")
+				
+				.requestMatchers(
+				        HttpMethod.GET,
+				        "/enrollment-statistics"
+				).hasRole("ADMIN")
+
                 // All remaining routes require authentication
                 .anyRequest().authenticated()
             )
