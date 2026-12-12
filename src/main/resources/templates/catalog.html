@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,9 +22,26 @@
                 <div class="text-center mb-4">
                     <span class="section-label">COURSE CATALOG</span>
                     <h1 class="section-title mt-2">Explore our courses</h1>
+                    
                     <p class="section-description mx-auto">
                         Filter by category or status, sort by title or start date, and browse page by page.
                     </p>
+                </div>
+
+                <div th:if="${successMessage}"
+                        class="alert alert-success alert-dismissible fade show"
+                        role="alert">
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <div th:if="${errorMessage}"
+                    class="alert alert-danger alert-dismissible fade show"
+                    role="alert">
+                    <span th:text="${errorMessage}"></span>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
 
                 <!-- Filter form -->
@@ -85,6 +102,7 @@
                                             </a>
                                         </th>
                                         <th>Status</th>
+                                        <th sec:authorize="hasRole('STUDENT')">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -94,6 +112,20 @@
                                         <td th:text="${course.category}">Category</td>
                                         <td th:text="${#temporals.format(course.startDate, 'MMM d, yyyy')}">Jan 1, 2026</td>
                                         <td><span class="badge text-bg-secondary" th:text="${course.status}">STATUS</span></td>
+                                        <td sec:authorize="hasRole('STUDENT')">
+                                            <form th:if="${course.status.name() == 'ACTIVE'}"
+                                                th:action="@{/courses/{courseId}/enroll(courseId=${course.courseId})}"
+                                                method="post">
+                                                <button type="submit" class="btn btn-primary-custom btn-sm">
+                                                    Enroll
+                                                </button>
+                                            </form>
+
+                                            <span th:unless="${course.status.name() == 'ACTIVE'}"
+                                                class="text-muted">
+                                                Not available
+                                            </span>
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
